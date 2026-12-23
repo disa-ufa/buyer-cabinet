@@ -1,75 +1,92 @@
-# React + TypeScript + Vite
+# Кабинет покупателя — заявка №853933
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Фронтенд-прототип кабинета клиента торговой компании: статус обработки заявки, подобранные позиции поставщиков, предварительный итог и скачивание PDF-счёта.
 
-Currently, two official plugins are available:
+- **Демо (HTTPS, без входа):** https://buyer-cabinet-ivory.vercel.app
+- **Репозиторий:** https://github.com/disa-ufa/buyer-cabinet
+- Все реквизиты, суммы и документы — учебные. Счёт не предназначен для оплаты.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Что реализовано (по пунктам задания)
 
-## React Compiler
+| Требование | Где в интерфейсе |
+|---|---|
+| Номер заявки и реквизиты плательщика | Тёмная шапка (№853933, прогресс 9/10, сумма), карточка «Реквизиты плательщика» |
+| Статусы глазами покупателя | Таймлайн «Путь заявки» (7 этапов), баннер «Что происходит сейчас / Требуется ваше действие», бейдж в шапке |
+| Обработка ≠ оплата | Отдельный бейдж «Оплата: не оплачено / получена»: смысл независимый, в UI не смешан с этапами подбора |
+| Несколько состояний для демонстрации | Липкая панель «Демо-режим»: переключение всех 7 состояний меняет баннер, таймлайн, доступность счёта и мобильную панель |
+| Исходная позиция → товар поставщика | Колонка «Запрошено → предложено»: имя клиента, стрелка-связка, имя поставщика и моноширинный SKU-чип |
+| Количество, единица, цена, сумма, срок отгрузки | Колонки таблицы (десктоп) и definition-list в карточках (мобильные) |
+| Необработанная позиция не выглядит ошибкой или бесплатной | Янтарная строка №10: пунктирный блок «Поставщик ещё не подобран», прочерки вместо цен с подсказками, бейдж «Ожидает подбора», примечание «не включена в итог и в счёт» |
+| Итог 131 786 ₽ и объяснение изменчивости | Карточка «Итог по заявке»: 9 оценено / 1 ожидает, крупная сумма, info-блок «Итог предварительный и может измениться» |
+| Скачивание PDF | Кнопка «Скачать счёт (PDF)» (a download), предпросмотр в новой вкладке, дубль в фиксированной мобильной панели; файл public/invoice-demo.pdf |
+| Адаптивность | Таблица ≥768px, карточки <768px, фиксированная нижняя панель действий на мобильных, липкая демо-панель |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Стек и почему
 
-## Expanding the ESLint configuration
+- **React + TypeScript (Vite)** — компонентная модель подходит кабинету с состояниями; строгая типизация ловит рассинхрон данных и статусов на этапе сборки (tsc -b); Vite даёт мгновенный dev и статический dist, который кладётся на любой хостинг без сервера.
+- **Tailwind CSS v3** — дизайн-система в утилитах: палитра, тени, анимации и брейкпоинты описаны в конфиге, поэтому интерфейс консистентен и быстро правится. v3 выбрана сознательно: стабильный PostCSS-пайплайн без сюрпризов мажорной v4.
+- **Статический JSON** (src/data/order.json) — источник правды прототипа; суммы в копейках, как в учётных системах, форматирование через Intl.NumberFormat('ru-RU').
+- **Без роутера и стейт-менеджера** — одна страница и один локальный useState для демо-состояния: меньше сущностей, нечему рассинхронизироваться.
+- **Палитра из предметной области**: рыжая труба ПВХ (pipe #E4571B), стальной синий (steel), тёплая бумага спецификации (paper), чернильный ink; семантика ok/warn/danger/info. Моноширинный JetBrains Mono для номеров, SKU и сумм (табличные цифры), Manrope для текста. Таймлайн стилизован под трубопровод с фланцами-узлами.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Локальный запуск
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+    npm ci
+    npm run dev        # http://localhost:5173
+    npm run build      # tsc -b && vite build -> dist/
+    npm run preview    # проверка production-сборки
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Структура
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+    src/
+      components/   TopBar, Header, DemoBar, NextStepBanner, ProductTable,
+                    OrderSummary, StatusTimeline, InvoiceButton, CustomerInfo, MobileBar
+      data/order.json
+      types/index.ts
+      utils/        formatCurrency.ts, statusConfig.ts, publicUrl.ts
+    public/invoice-demo.pdf
 
-```
+## Модель статусов и переходов
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Цепочка обработки: Принята -> Подбираем товары -> Подбор завершён -> Счёт готов -> Оплачено -> Отгружается -> Выполнена.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- Названия — состояния глазами покупателя, без внутренних терминов учётной системы.
+- Каждый этап несёт три текста: что происходит сейчас, что будет дальше, требуется ли действие покупателя (действие появляется только на «Счёт готов»).
+- **Оплата отделена от обработки**: бейдж оплаты производный («Оплачено» и позже), но в реальной системе это независимое поле paymentStatus, поэтому в UI это отдельный чип, а не этап таймлайна.
+- **Частичный счёт**: на этапе «Счёт готов» при неподобранной позиции счёт помечен как предварительный и содержит только 9 оценённых позиций — ровно как в учебном PDF. До этапа «Счёт готов» кнопка заблокирована с объяснением, когда счёт появится.
+- Переходы линейные, без ветвлений: прототип демонстрирует happy path; отмены и возвраты в реальной системе добавили бы ветки «Отменена» и «Требует уточнения» (последняя — действие покупателя).
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Проверка данных
 
-```
+    node -e "const o=require('./src/data/order.json');const m=o.items.filter(i=>i.status==='matched');const lines=m.reduce((a,i)=>a+i.lineTotalKopecks,0);const calc=m.reduce((a,i)=>a+i.quantity*i.unitPriceKopecks,0);console.log(lines,calc,o.totalKopecks,lines===o.totalKopecks&&calc===o.totalKopecks&&m.length===9&&o.items.length===10)"
+    # ожидание: 13178600 13178600 13178600 true
+
+## Публикация (воспроизводимо)
+
+**Вариант 1 — Vercel (использован для демо):**
+
+    npx vercel login
+    npx vercel --prod --yes
+
+CLI определяет Vite, собирает проект и печатает Production URL — прямая HTTPS-ссылка без входа. Текущий алиас демо: https://buyer-cabinet-ivory.vercel.app
+
+**Вариант 2 — GitHub Pages:** в репозитории Settings -> Pages -> Source: **GitHub Actions**. Workflow .github/workflows/deploy.yml собирает dist и деплоит при пуше в main. base './' в vite.config.ts и publicUrl() делают ассеты и PDF корректными и на корне домена, и на подпути /repo/.
+
+## Предложение по бэкенду (не реализован, по желанию задания)
+
+- **API:** NestJS (TypeScript) + PostgreSQL + Prisma. Таблицы: orders, order_items (client_name, supplier_name, sku, qty, unit, price_kopecks, eta, item_status), invoices (version, file_key, total_kopecks, is_partial), users, order_events.
+- **Интеграция с учётной системой:** события подбора и оплаты приходят вебхуками или через outbox-таблицу; статус заявки — проекция событий, история хранится в order_events для аудита.
+- **Права:** JWT + RBAC (buyer видит только свои заявки по payer_id, manager меняет статусы и грузит счета); публичного доступа к чужим заявкам нет.
+- **Счета:** PDF генерируется сервером (pdfmake/puppeteer) или принимается из учётной системы, хранится в S3-совместимом хранилище; скачивание — по presigned URL с коротким TTL; версии счетов immutable, частичный счёт помечается is_partial.
+- **Статусы:** enum обработки плюс отдельное поле оплаты; маппинг в «человеческие» названия на уровне API-презентации, чтобы фронт не знал внутренних кодов.
+
+## Ограничения прототипа
+
+- Данные статические, бэкенда и аутентификации нет; демо-переключатель состояний — клиентский.
+- PDF — приложенный учебный файл, не генерируется динамически.
+- Шрифты подключаются с Google Fonts; при офлайне интерфейс деградирует до системных шрифтов без потери функциональности.
+- Нет веток отмены/возврата заявки и списка многих заявок.
+
+## Использование AI
+
+AI-ассистент использовался для анализа задания, генерации бойлерплейта компонентов и скриптов развёртывания. Все решения по статусам, UX необработанной позиции, палитре и архитектуре приняты и проверены автором; суммы и состав данных сверены скриптом (lines === calc === total === 13178600).
