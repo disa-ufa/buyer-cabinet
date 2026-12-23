@@ -21,7 +21,7 @@ export default function App() {
       <TopBar />
       <Header order={order} status={status} />
       <DemoBar status={status} onChange={setStatus} />
-      <main className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <main className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-5 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
           <NextStepBanner status={status} />
           <ProductTable items={order.items} />

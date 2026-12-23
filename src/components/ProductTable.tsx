@@ -9,6 +9,16 @@ function Arrow() {
   );
 }
 
+function Truck() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mt-0.5 shrink-0">
+      <path d="M1 5h13v11H1zM14 9h4l3 3v4h-7z" strokeLinejoin="round" />
+      <circle cx="6" cy="18.5" r="1.8" />
+      <circle cx="17.5" cy="18.5" r="1.8" />
+    </svg>
+  );
+}
+
 function Badge({ pending }: { pending: boolean }) {
   return pending ? (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-warn-soft px-2 py-1 text-xs font-bold text-warn">
@@ -41,26 +51,34 @@ function Supplier({ item }: { item: OrderItem }) {
   );
 }
 
+function Eta({ item }: { item: OrderItem }) {
+  return (
+    <div className="mt-1.5 flex items-start gap-1.5 text-xs text-ink-mute">
+      <Truck />
+      <span>{item.shippingEta ?? 'срок отгрузки уточняется'}</span>
+    </div>
+  );
+}
+
 export default function ProductTable({ items }: { items: OrderItem[] }) {
   const matched = items.filter((i) => i.status === 'matched').length;
   return (
     <section className="animate-rise d2 overflow-hidden rounded-lg border border-line bg-card shadow-card">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper-deep/50 px-4 sm:px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper-deep/50 px-4 sm:px-5 py-4">
         <h2 className="text-base font-extrabold">Товарные позиции</h2>
         <span className="rounded-md bg-steel-soft px-2.5 py-1 font-mono text-xs font-bold text-steel">{matched} из {items.length} подобрано</span>
       </div>
 
-      <div className="hidden md:block overflow-x-auto">
+      <div className="hidden md:block">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line bg-paper/60 text-left text-[11px] uppercase tracking-wider text-ink-mute">
-              <th className="px-4 py-3 font-bold">№</th>
-              <th className="px-4 py-3 font-bold">Запрошено → предложено</th>
-              <th className="px-4 py-3 text-right font-bold">Кол-во</th>
-              <th className="px-4 py-3 text-right font-bold">Цена</th>
-              <th className="px-4 py-3 text-right font-bold">Сумма</th>
-              <th className="px-4 py-3 font-bold">Отгрузка</th>
-              <th className="px-4 py-3 text-right font-bold">Статус</th>
+              <th className="px-2.5 py-3 font-bold">№</th>
+              <th className="px-2.5 py-3 font-bold">Запрошено → предложено</th>
+              <th className="px-2.5 py-3 text-right font-bold">Кол-во</th>
+              <th className="px-2.5 py-3 text-right font-bold">Цена</th>
+              <th className="px-2.5 py-3 text-right font-bold">Сумма</th>
+              <th className="px-2.5 py-3 text-right font-bold">Статус</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line-soft">
@@ -68,23 +86,22 @@ export default function ProductTable({ items }: { items: OrderItem[] }) {
               const pending = item.status === 'pending';
               return (
                 <tr key={item.id} className={`align-top transition-colors ${pending ? 'bg-warn-soft/40' : 'hover:bg-paper/70'}`}>
-                  <td className={`border-l-4 px-4 py-4 font-mono text-xs text-ink-mute ${pending ? 'border-warn' : 'border-transparent'}`}>{String(item.id).padStart(2, '0')}</td>
-                  <td className="max-w-[340px] px-4 py-4">
+                  <td className={`border-l-4 px-2.5 py-3.5 font-mono text-xs text-ink-mute ${pending ? 'border-warn' : 'border-transparent'}`}>{String(item.id).padStart(2, '0')}</td>
+                  <td className="min-w-[220px] px-2.5 py-3.5">
                     <p className="font-semibold leading-snug text-ink">{item.clientName}</p>
                     <Supplier item={item} />
+                    <Eta item={item} />
                   </td>
-                  <td className="whitespace-nowrap px-4 py-4 text-right font-mono tabular">{item.quantity} {item.unit}</td>
-                  <td className="whitespace-nowrap px-4 py-4 text-right font-mono tabular text-ink-soft">{pending ? <span title="Цена появится после подбора" className="text-ink-mute">—</span> : formatCurrency(item.unitPriceKopecks)}</td>
-                  <td className="whitespace-nowrap px-4 py-4 text-right font-mono font-bold tabular">{pending ? <span title="Не включено в итог" className="font-normal text-ink-mute">—</span> : formatCurrency(item.lineTotalKopecks)}</td>
-                  <td className="px-4 py-4 text-xs leading-relaxed text-ink-mute">{item.shippingEta ?? 'уточняется'}</td>
-                  <td className="px-4 py-4 text-right"><Badge pending={pending} /></td>
+                  <td className="whitespace-nowrap px-2.5 py-3.5 text-right font-mono text-[13px] tabular">{item.quantity} {item.unit}</td>
+                  <td className="whitespace-nowrap px-2.5 py-3.5 text-right font-mono text-[13px] tabular text-ink-soft">{pending ? <span title="Цена появится после подбора" className="text-ink-mute">—</span> : formatCurrency(item.unitPriceKopecks)}</td>
+                  <td className="whitespace-nowrap px-2.5 py-3.5 text-right font-mono text-[13px] font-bold tabular">{pending ? <span title="Не включено в итог" className="font-normal text-ink-mute">—</span> : formatCurrency(item.lineTotalKopecks)}</td>
+                  <td className="px-2.5 py-3.5 text-right"><Badge pending={pending} /></td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
-
       <div className="md:hidden divide-y divide-line-soft">
         {items.map((item) => {
           const pending = item.status === 'pending';
